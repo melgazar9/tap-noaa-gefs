@@ -91,7 +91,8 @@ class GEFSBaseStream(Stream, ABC):
                 if sleep_time > 0:
                     logger.info(
                         "Rate limit reached (%d req/min). Sleeping %.1fs.",
-                        max_rpm, sleep_time,
+                        max_rpm,
+                        sleep_time,
                     )
                     time.sleep(sleep_time)
                     now = time.monotonic()
@@ -171,7 +172,8 @@ class GEFSBaseStream(Stream, ABC):
                 member=member,
                 variables=self.config.get("variables", ["TMP"]),
                 levels=self.config.get(
-                    "levels", ["2 m above ground", "10 m above ground", "surface"],
+                    "levels",
+                    ["2 m above ground", "10 m above ground", "surface"],
                 ),
                 bounding_box=self.config.get("bounding_box"),
             )
@@ -255,21 +257,31 @@ class GEFSBaseStream(Stream, ABC):
                     if exc.response is not None and exc.response.status_code == 404:
                         logger.warning(
                             "GEFS member %s missing for %s/%s/f%03d (404). Skipping.",
-                            member, run_date, cycle, forecast_hour,
+                            member,
+                            run_date,
+                            cycle,
+                            forecast_hour,
                         )
                     elif self.config.get("strict_mode", False):
                         raise
                     else:
                         logger.warning(
                             "GEFS member %s failed for %s/%s/f%03d: %s. Skipping.",
-                            member, run_date, cycle, forecast_hour, exc,
+                            member,
+                            run_date,
+                            cycle,
+                            forecast_hour,
+                            exc,
                         )
                 except Exception:
                     if self.config.get("strict_mode", False):
                         raise
                     logger.warning(
                         "GEFS member %s failed for %s/%s/f%03d. Skipping.",
-                        member, run_date, cycle, forecast_hour,
+                        member,
+                        run_date,
+                        cycle,
+                        forecast_hour,
                         exc_info=True,
                     )
 
@@ -277,7 +289,11 @@ class GEFSBaseStream(Stream, ABC):
         if n_members < self.MIN_ENSEMBLE_MEMBERS_WARNING_THRESHOLD:
             logger.warning(
                 "Only %d/%d members available for %s/%s/f%03d. Data quality may be reduced.",
-                n_members, len(members), run_date, cycle, forecast_hour,
+                n_members,
+                len(members),
+                run_date,
+                cycle,
+                forecast_hour,
             )
 
         return results
@@ -317,7 +333,8 @@ class GEFSBaseStream(Stream, ABC):
                     }
 
         requested_statistics = self.config.get(
-            "statistics", ["mean", "std", "min", "max", "p10", "p90"],
+            "statistics",
+            ["mean", "std", "min", "max", "p10", "p90"],
         )
         valid_time = compute_valid_time(run_date, cycle, forecast_hour)
 

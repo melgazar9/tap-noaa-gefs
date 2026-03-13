@@ -42,7 +42,12 @@ class GEFSEnsembleStatisticsStream(GEFSBaseStream):
 
     name = "ensemble_statistics"
     primary_keys: ClassVar[tuple[str, ...]] = (
-        "run_date", "cycle", "forecast_hour", "latitude", "longitude", "variable",
+        "run_date",
+        "cycle",
+        "forecast_hour",
+        "latitude",
+        "longitude",
+        "variable",
     )
     replication_key = "run_date"
     replication_method = "INCREMENTAL"
@@ -112,23 +117,34 @@ class GEFSEnsembleStatisticsStream(GEFSBaseStream):
 
         logger.info(
             "Processing GEFS statistics: %s/%sz, %d forecast hours, %d members.",
-            run_date, cycle, len(forecast_hours), len(members),
+            run_date,
+            cycle,
+            len(forecast_hours),
+            len(members),
         )
 
         for fh in forecast_hours:
             member_data = self._download_all_members_for_forecast_hour(
-                run_date, cycle, fh, members,
+                run_date,
+                cycle,
+                fh,
+                members,
             )
 
             if not member_data:
                 logger.warning(
                     "No member data available for %s/%s/f%03d. Skipping forecast hour.",
-                    run_date, cycle, fh,
+                    run_date,
+                    cycle,
+                    fh,
                 )
                 continue
 
             yield from self._compute_statistics_from_members(
-                member_data, run_date, cycle, fh,
+                member_data,
+                run_date,
+                cycle,
+                fh,
             )
 
 
@@ -147,7 +163,13 @@ class GEFSEnsembleMembersStream(GEFSBaseStream):
 
     name = "ensemble_members"
     primary_keys: ClassVar[tuple[str, ...]] = (
-        "run_date", "cycle", "forecast_hour", "latitude", "longitude", "variable", "member",
+        "run_date",
+        "cycle",
+        "forecast_hour",
+        "latitude",
+        "longitude",
+        "variable",
+        "member",
     )
     replication_key = "run_date"
     replication_method = "INCREMENTAL"
@@ -199,21 +221,32 @@ class GEFSEnsembleMembersStream(GEFSBaseStream):
 
         logger.info(
             "Processing GEFS members: %s/%sz, %d forecast hours, %d members.",
-            run_date, cycle, len(forecast_hours), len(members),
+            run_date,
+            cycle,
+            len(forecast_hours),
+            len(members),
         )
 
         for fh in forecast_hours:
             member_data = self._download_all_members_for_forecast_hour(
-                run_date, cycle, fh, members,
+                run_date,
+                cycle,
+                fh,
+                members,
             )
 
             if not member_data:
                 logger.warning(
                     "No member data available for %s/%s/f%03d. Skipping forecast hour.",
-                    run_date, cycle, fh,
+                    run_date,
+                    cycle,
+                    fh,
                 )
                 continue
 
             yield from self._yield_individual_members(
-                member_data, run_date, cycle, fh,
+                member_data,
+                run_date,
+                cycle,
+                fh,
             )

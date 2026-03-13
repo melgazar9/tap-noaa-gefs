@@ -17,10 +17,19 @@ class EnsembleStatistics:
     No loops are used for the actual computation.
     """
 
-    SUPPORTED_STATISTICS = frozenset({
-        "mean", "std", "min", "max", "median",
-        "p10", "p25", "p75", "p90",
-    })
+    SUPPORTED_STATISTICS = frozenset(
+        {
+            "mean",
+            "std",
+            "min",
+            "max",
+            "median",
+            "p10",
+            "p25",
+            "p75",
+            "p90",
+        }
+    )
 
     @staticmethod
     def compute(member_values: Sequence[float | None], statistics: list[str]) -> dict:
