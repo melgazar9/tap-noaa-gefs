@@ -40,7 +40,7 @@ class GRIBParser:
         Returns:
             List of dicts with keys: latitude, longitude, variable, level, value, units.
         """
-        datasets = cfgrib.open_datasets(file_path)
+        datasets = cfgrib.open_datasets(file_path)  # type: ignore[possibly-missing-attribute,unused-ignore]
         records: list[dict[str, Any]] = []
 
         for ds in datasets:

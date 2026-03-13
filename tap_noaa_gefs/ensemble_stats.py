@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 import numpy as np
 
@@ -20,7 +23,7 @@ class EnsembleStatistics:
     })
 
     @staticmethod
-    def compute(member_values: list[float], statistics: list[str]) -> dict:
+    def compute(member_values: Sequence[float | None], statistics: list[str]) -> dict:
         """Compute requested statistics from ensemble member values.
 
         Args:
