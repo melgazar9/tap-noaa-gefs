@@ -1,13 +1,13 @@
-send_anonymous_usage_stats: true
+send_anonymous_usage_stats: false
 project_id: "tap-noaa-gefs"
 default_environment: test
-requires_meltano: ">=4.0"
 environments:
 - name: test
+
 plugins:
   extractors:
-  - name: "tap-noaa-gefs"
-    namespace: "tap_noaa_gefs"
+  - name: tap-noaa-gefs
+    namespace: tap_noaa_gefs
     pip_url: -e .
     capabilities:
     - state
@@ -15,32 +15,114 @@ plugins:
     - discover
     - about
     - stream-maps
-    - structured-logging
 
-    # TODO: Declare settings and their types here:
     settings:
-    - name: username
-      label: Username
-      description: The username to use for authentication
+    - name: source
+      kind: string
+      label: Data Source
+      description: "Data source: 'nomads' or 'aws_s3'"
 
-    - name: password
-      kind: password
-      label: Password
-      description: The password to use for authentication
-      sensitive: true
+    - name: nomads_url
+      kind: string
+      label: NOMADS URL
+      description: NOMADS GEFS filter endpoint URL
 
     - name: start_date
       kind: date_iso8601
       label: Start Date
-      description: Initial date to start extracting data from
+      description: First forecast run date to extract (YYYY-MM-DD)
 
-    # TODO: Declare required settings here:
-    settings_group_validation:
-    - [username, password]
+    - name: end_date
+      kind: date_iso8601
+      label: End Date
+      description: Last forecast run date (YYYY-MM-DD). Defaults to today.
 
-    # TODO: Declare default configuration values here:
+    - name: cycles
+      kind: array
+      label: Cycles
+      description: "Forecast cycles to extract (e.g. ['00', '12'])"
+
+    - name: forecast_hours
+      kind: array
+      label: Forecast Hours
+      description: "Forecast hours to extract (e.g. [0, 24, 48, 72, 120, 240])"
+
+    - name: variables
+      kind: array
+      label: Variables
+      description: "GRIB2 variable names (e.g. ['TMP', 'UGRD', 'VGRD', 'APCP'])"
+
+    - name: levels
+      kind: array
+      label: Levels
+      description: "GRIB2 level descriptions for NOMADS filtering"
+
+    - name: bounding_box
+      kind: object
+      label: Bounding Box
+      description: "Geographic filter: {north, south, east, west}"
+
+    - name: grid_step
+      kind: integer
+      label: Grid Step
+      description: "Extract every Nth grid point (1=full, 4=quarter resolution)"
+
+    - name: output_mode
+      kind: string
+      label: Output Mode
+      description: "'statistics' (aggregated) or 'members' (individual, 31x volume)"
+
+    - name: members
+      kind: array
+      label: Members
+      description: "Ensemble members to download (['*'] = all 31)"
+
+    - name: statistics
+      kind: array
+      label: Statistics
+      description: "Stats to compute: mean, std, min, max, median, p10, p25, p75, p90"
+
+    - name: max_requests_per_minute
+      kind: integer
+      label: Max Requests Per Minute
+      description: Rate limit for NOMADS
+
+    - name: max_concurrent_downloads
+      kind: integer
+      label: Max Concurrent Downloads
+      description: Parallel member downloads per forecast hour
+
+    - name: temp_dir
+      kind: string
+      label: Temp Directory
+      description: Directory for temporary GRIB2 files
+
+    - name: strict_mode
+      kind: boolean
+      label: Strict Mode
+      description: Raise on errors instead of skipping
+
+    select:
+    - ensemble_statistics.*
+
     config:
-      start_date: 6 months ago
+      source: nomads
+      start_date: "2026-03-13"
+      end_date: "2026-03-13"
+      cycles: ["00"]
+      forecast_hours: [0, 24]
+      variables: ["TMP", "UGRD", "VGRD", "APCP"]
+      levels: ["2 m above ground", "10 m above ground", "surface"]
+      output_mode: statistics
+      statistics: ["mean", "std", "min", "max", "p10", "p90"]
+      bounding_box:
+        north: 50
+        south: 24
+        west: -125
+        east: -66
+      grid_step: 4
+      max_requests_per_minute: 10
+      max_concurrent_downloads: 4
 
   loaders:
   - name: target-jsonl
